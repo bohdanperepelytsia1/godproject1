@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вхід — Лист Персонажа</title>
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Vollkorn:ital,wght@0,400;0,600;0,700;1,400&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    :root {
+      --stone:        #1c1a17;
+      --stone-2:      #252320;
+      --stone-3:      #2e2b27;
+      --stone-4:      #3a3630;
+      --amber:        #c8922a;
+      --amber-bright: #e8b84b;
+      --amber-dim:    #8a6118;
+      --rust-bright:  #c0482a;
+      --ivory:        #f0e6c8;
+      --ivory-2:      #ddd0a8;
+      --muted:        #9a8a6a;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Vollkorn', Georgia, serif;
+      background: var(--stone);
+      background-image:
+        radial-gradient(ellipse 80% 60% at 15% 20%, #2a2218 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 85% 80%, #1a1208 0%, transparent 50%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: var(--ivory);
+    }
+
+    .login-box {
+      background: var(--stone-3);
+      border: 1px solid var(--stone-4);
+      border-radius: 10px;
+      padding: 40px 44px 36px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.7);
+      position: relative;
+    }
+    .login-box::before {
+      content: '';
+      position: absolute; top: 0; left: 20px; right: 20px; height: 1px;
+      background: linear-gradient(to right, transparent, var(--amber), transparent);
+    }
+
+    .login-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.3rem;
+      color: var(--amber-bright);
+      text-align: center;
+      letter-spacing: 0.15em;
+      margin-bottom: 6px;
+      text-shadow: 0 0 20px rgba(200,146,42,0.3);
+    }
+    .login-sub {
+      font-family: 'IM Fell English', serif;
+      font-size: 0.82rem;
+      font-style: italic;
+      color: var(--muted);
+      text-align: center;
+      letter-spacing: 0.1em;
+      margin-bottom: 30px;
+    }
+
+    /* Tabs */
+    .auth-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--stone-4);
+      margin-bottom: 24px;
+    }
+    .auth-tab {
+      flex: 1;
+      font-family: 'IM Fell English', serif;
+      font-size: 0.9rem;
+      font-style: italic;
+      padding: 8px 0 10px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      letter-spacing: 0.06em;
+      transition: color 0.15s;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+    }
+    .auth-tab.active {
+      color: var(--amber-bright);
+      border-bottom-color: var(--amber);
+    }
+
+    /* Field */
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 16px; }
+    .field label {
+      font-family: 'IM Fell English', serif;
+      font-size: 0.76rem; font-style: italic;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--muted);
+    }
+    .field input {
+      font-family: 'Vollkorn', serif;
+      font-size: 1rem;
+      background: var(--stone-2);
+      border: 1px solid var(--stone-4);
+      border-radius: 3px;
+      padding: 8px 12px;
+      color: var(--ivory);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .field input:focus { border-color: var(--amber-dim); }
+
+    /* Hint */
+    .field-hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-style: italic;
+      margin-top: 2px;
+    }
+
+    /* Submit button */
+    .submit-btn {
+      width: 100%;
+      font-family: 'IM Fell English', serif;
+      font-size: 1rem; font-style: italic;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      background: linear-gradient(to bottom, var(--amber), var(--amber-dim));
+      color: var(--stone);
+      border: none; border-radius: 4px;
+      padding: 11px 0;
+      cursor: pointer;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.4);
+      transition: all 0.15s;
+      margin-top: 6px;
+    }
+    .submit-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .submit-btn:active { transform: translateY(0); }
+    .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* Error/success */
+    .msg-box {
+      border-radius: 4px;
+      padding: 9px 13px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+      display: none;
+      font-style: italic;
+    }
+    .msg-box.error   { background: rgba(192,72,42,0.15); border: 1px solid var(--rust-bright); color: #e87a5a; display: block; }
+    .msg-box.success { background: rgba(74,138,42,0.15); border: 1px solid #4a8a2a;            color: #8ada5a; display: block; }
+  </style>
+</head>
+<body>
+
+<div class="login-box">
+  <div class="login-title">Лист Персонажа</div>
+  <div class="login-sub">Увійди або створи акаунт</div>
+
+  <!-- TABS -->
+  <div class="auth-tabs">
+    <button class="auth-tab active" id="tab-login"    onclick="showTab('login')">Вхід</button>
+    <button class="auth-tab"        id="tab-register" onclick="showTab('register')">Реєстрація</button>
+  </div>
+
+  <div id="msg-box" class="msg-box"></div>
+
+  <!-- LOGIN FORM -->
+  <div id="form-login">
+    <div class="field">
+      <label>Логін</label>
+      <input id="login-username" type="text" placeholder="твій_логін" autocomplete="username">
+    </div>
+    <div class="field">
+      <label>Пароль</label>
+      <input id="login-password" type="password" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="submit-btn" id="login-btn" onclick="doLogin()">⚔ Увійти</button>
+  </div>
+
+  <!-- REGISTER FORM -->
+  <div id="form-register" style="display:none;">
+    <div class="field">
+      <label>Логін</label>
+      <input id="reg-username" type="text" placeholder="твій_логін" autocomplete="username">
+      <span class="field-hint">3–30 символів, лише літери/цифри/_ або -</span>
+    </div>
+    <div class="field">
+      <label>Пароль</label>
+      <input id="reg-password" type="password" placeholder="мінімум 4 символи" autocomplete="new-password">
+    </div>
+    <button class="submit-btn" id="register-btn" onclick="doRegister()">✦ Створити акаунт</button>
+  </div>
+</div>
+
+<script type="module">
+import { AuthAPI, Auth } from './js/api.js';
+
+// Якщо вже залогінений — одразу на головну
+if (Auth.isLoggedIn()) window.location.href = 'index.html';
+
+window.showTab = function(tab) {
+  document.getElementById('form-login').style.display    = tab === 'login'    ? '' : 'none';
+  document.getElementById('form-register').style.display = tab === 'register' ? '' : 'none';
+  document.getElementById('tab-login').classList.toggle('active',    tab === 'login');
+  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+  clearMsg();
+};
+
+function showMsg(text, type = 'error') {
+  const el = document.getElementById('msg-box');
+  el.textContent = text;
+  el.className = 'msg-box ' + type;
+}
+window.clearMsg = function() {
+  const el = document.getElementById('msg-box');
+  el.className = 'msg-box';
+  el.textContent = '';
+};
+
+window.doLogin = async function() {
+  const username = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value;
+  if (!username || !password) { showMsg('Заповни логін і пароль'); return; }
+
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true; btn.textContent = '…';
+
+  try {
+    await AuthAPI.login(username, password);
+    showMsg('Вхід успішний!', 'success');
+    setTimeout(() => window.location.href = 'index.html', 600);
+  } catch(e) {
+    showMsg(e.message || 'Помилка входу');
+    btn.disabled = false; btn.textContent = '⚔ Увійти';
+  }
+};
+
+window.doRegister = async function() {
+  const username = document.getElementById('reg-username').value.trim();
+  const password = document.getElementById('reg-password').value;
+  if (!username || !password) { showMsg('Заповни логін і пароль'); return; }
+  if (password.length < 4)   { showMsg('Пароль мінімум 4 символи'); return; }
+
+  const btn = document.getElementById('register-btn');
+  btn.disabled = true; btn.textContent = '…';
+
+  try {
+    await AuthAPI.register(username, password);
+    showMsg('Акаунт створено!', 'success');
+    setTimeout(() => window.location.href = 'index.html', 600);
+  } catch(e) {
+    showMsg(e.message || 'Помилка реєстрації');
+    btn.disabled = false; btn.textContent = '✦ Створити акаунт';
+  }
+};
+
+// Enter для сабміту
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const loginVisible = document.getElementById('form-login').style.display !== 'none';
+  if (loginVisible) window.doLogin(); else window.doRegister();
+});
+</script>
+</body>
+</html>

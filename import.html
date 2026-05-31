@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Імпорт з Excel — Лист Персонажа</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body{padding:24px 16px 48px;display:block;}
+    .imp-wrap{max-width:900px;margin:0 auto;}
+
+    /* ── BACK ── */
+    .back-link{font-family:'Cinzel',serif;font-size:0.68rem;letter-spacing:.1em;text-transform:uppercase;
+      color:var(--muted);text-decoration:none;opacity:.7;transition:opacity .2s;display:inline-block;margin-bottom:18px;}
+    .back-link:hover{opacity:1;color:var(--gold);}
+
+    /* ── DROP ── */
+    .drop-zone{border:2px dashed var(--br2);border-radius:8px;padding:52px 32px;text-align:center;
+      cursor:pointer;transition:all .2s;position:relative;background:var(--s2);}
+    .drop-zone.dragover{border-color:var(--gold);background:rgba(232,168,48,.06);}
+    .drop-zone.loaded{border-color:#4a7c1f;border-style:solid;background:rgba(74,124,31,.06);}
+    .drop-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+    .drop-icon{font-size:3rem;line-height:1;margin-bottom:12px;}
+    .drop-title{font-family:'Cinzel',serif;font-size:1rem;font-weight:700;color:var(--gold2);
+      letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;}
+    .drop-sub{font-family:'Crimson Pro',serif;font-size:0.95rem;color:var(--muted);font-style:italic;}
+
+    /* ── ERROR / WARN ── */
+    .err-box{background:rgba(201,74,28,.12);border:1px solid var(--ember2);border-radius:4px;
+      padding:10px 14px;font-family:'Crimson Pro',serif;font-size:.9rem;color:var(--ember2);
+      margin-top:12px;display:none;}
+    .err-box.show{display:block;}
+
+    /* ── PROGRESS ── */
+    .progress-wrap{margin:18px 0;display:none;}
+    .progress-wrap.show{display:block;}
+    .progress-bar-track{height:5px;background:var(--s1);border-radius:3px;overflow:hidden;}
+    .progress-bar-fill{height:100%;border-radius:3px;width:0%;
+      background:linear-gradient(to right,var(--gold4),var(--gold2));transition:width .3s;}
+    .progress-label{font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.1em;
+      text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+
+    /* ── PREVIEW ── */
+    .preview{display:none;margin-top:22px;}
+    .preview.show{display:block;}
+
+    .pv-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+    @media(max-width:600px){.pv-grid{grid-template-columns:1fr;}}
+
+    .pv-card{background:var(--s2);border:1px solid var(--br);border-radius:4px;padding:12px 14px;}
+    .pv-card-title{font-family:'Cinzel',serif;font-size:.62rem;font-weight:700;letter-spacing:.14em;
+      text-transform:uppercase;color:var(--gold);margin-bottom:9px;border-bottom:1px solid var(--br);padding-bottom:5px;}
+
+    .pv-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+      padding:3px 0;border-bottom:1px solid rgba(61,53,40,.3);font-size:.88rem;}
+    .pv-row:last-child{border-bottom:none;}
+    .pv-lbl{font-family:'Cinzel',serif;font-size:.58rem;text-transform:uppercase;
+      letter-spacing:.06em;color:var(--muted);flex-shrink:0;}
+    .pv-val{font-family:'Crimson Pro',serif;color:var(--ivory);text-align:right;
+      overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px;}
+    .pv-val.num{font-family:'Cinzel',serif;font-weight:700;color:var(--gold2);}
+
+    /* Stat chips */
+    .stat-chips{display:flex;flex-wrap:wrap;gap:5px;}
+    .sc{font-family:'Cinzel',serif;font-size:.68rem;background:var(--s3);
+      border:1px solid var(--br2);border-radius:3px;padding:4px 8px;text-align:center;min-width:50px;}
+    .sc-n{font-size:.52rem;color:var(--muted);text-transform:uppercase;display:block;margin-bottom:2px;}
+    .sc-v{font-weight:700;color:var(--ember2);font-size:.95rem;}
+
+    /* Fame badges */
+    .fame-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px;}
+    .fc{font-family:'Cinzel',serif;font-size:.75rem;font-weight:700;
+      border-radius:3px;padding:3px 8px;text-align:center;}
+
+    /* Skill badges */
+    .skill-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;}
+    .sb{font-family:'Cinzel',serif;font-size:.58rem;letter-spacing:.04em;
+      background:rgba(201,74,28,.12);border:1px solid rgba(201,74,28,.3);
+      color:var(--ember2);border-radius:3px;padding:2px 6px;}
+    .sb .lv{font-weight:700;}
+
+    /* Armor table */
+    .armor-mini{width:100%;font-size:.8rem;border-collapse:collapse;}
+    .armor-mini td{padding:3px 6px;border-bottom:1px solid rgba(61,53,40,.3);}
+    .armor-mini td:first-child{color:var(--muted);font-family:'Cinzel',serif;font-size:.58rem;text-transform:uppercase;}
+    .armor-mini td:last-child{color:var(--ivory);text-align:right;}
+
+    /* Inv list */
+    .inv-mini{font-size:.82rem;}
+    .inv-mini .ir{display:flex;justify-content:space-between;padding:2px 0;
+      border-bottom:1px solid rgba(61,53,40,.3);}
+    .inv-mini .in{color:var(--ivory);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px;}
+    .inv-mini .iw{color:var(--muted);font-family:'Cinzel',serif;font-size:.62rem;flex-shrink:0;}
+
+    /* Span 2 */
+    .span2{grid-column:span 2;}
+    @media(max-width:600px){.span2{grid-column:span 1;}}
+
+    /* Success */
+    .success-msg{display:none;text-align:center;padding:40px 20px;}
+    .success-msg.show{display:block;}
+    .success-msg .big{font-size:3.5rem;display:block;margin-bottom:16px;}
+    .success-msg h2{font-family:'Cinzel',serif;color:var(--gold2);font-size:1.1rem;
+      letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px;}
+
+    /* Buttons */
+    .btn-row-imp{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap;}
+    .imp-btn{font-family:'Cinzel',serif;font-size:.82rem;font-weight:700;letter-spacing:.1em;
+      text-transform:uppercase;background:linear-gradient(to bottom,var(--gold2),var(--gold));
+      color:var(--bg);border:none;border-radius:4px;padding:11px 28px;cursor:pointer;transition:filter .15s;}
+    .imp-btn:hover{filter:brightness(1.1);}
+    .imp-btn:disabled{opacity:.4;cursor:default;}
+    .can-btn{font-family:'Cinzel',serif;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;
+      background:transparent;border:1px solid var(--br2);color:var(--muted);
+      border-radius:4px;padding:10px 22px;cursor:pointer;transition:all .15s;}
+    .can-btn:hover{border-color:var(--gold4);color:var(--iv2);}
+    .note{font-family:'Crimson Pro',serif;font-size:.82rem;font-style:italic;
+      color:var(--muted);text-align:right;margin-top:6px;}
+  </style>
+</head>
+<body>
+<div class="imp-wrap">
+
+  <a href="index.html" class="back-link">← До листа персонажа</a>
+
+  <div class="page-header" style="margin-bottom:22px;">
+    <div class="header-ornament">— ✦ —</div>
+    <h1>Імпорт з Excel</h1>
+    <div class="header-ornament">— ✦ —</div>
+  </div>
+
+  <!-- DROP ZONE -->
+  <div class="drop-zone" id="drop-zone">
+    <input type="file" id="file-input" accept=".xlsx,.xls">
+    <div class="drop-icon" id="drop-icon">📜</div>
+    <div class="drop-title" id="drop-title">Перетягни файл або клікни тут</div>
+    <div class="drop-sub"  id="drop-sub">Підтримується формат .xlsx</div>
+  </div>
+
+  <div class="err-box" id="err-box"></div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap" id="progress-wrap">
+    <div class="progress-label" id="progress-label">Читаємо файл…</div>
+    <div class="progress-bar-track"><div class="progress-bar-fill" id="progress-fill"></div></div>
+  </div>
+
+  <!-- PREVIEW -->
+  <div class="preview" id="preview">
+
+    <div class="section-title"><span class="ornament">✦</span> Превʼю персонажа</div>
+
+    <div class="pv-grid">
+
+      <!-- Особистість -->
+      <div class="pv-card">
+        <div class="pv-card-title">👤 Особистість</div>
+        <div class="pv-row"><span class="pv-lbl">Імʼя</span>    <span class="pv-val" id="pv-name"></span></div>
+        <div class="pv-row"><span class="pv-lbl">Повне</span>   <span class="pv-val" id="pv-fname"></span></div>
+        <div class="pv-row"><span class="pv-lbl">Раса</span>    <span class="pv-val" id="pv-race"></span></div>
+        <div class="pv-row"><span class="pv-lbl">Вік</span>     <span class="pv-val num" id="pv-age"></span></div>
+      </div>
+
+      <!-- Прогрес -->
+      <div class="pv-card">
+        <div class="pv-card-title">📊 Прогрес</div>
+        <div class="pv-row"><span class="pv-lbl">Рівень</span>    <span class="pv-val num" id="pv-level"></span></div>
+        <div class="pv-row"><span class="pv-lbl">XP</span>        <span class="pv-val num" id="pv-xp"></span></div>
+        <div class="pv-row"><span class="pv-lbl">Оч. вмінь</span><span class="pv-val num" id="pv-sp"></span></div>
+        <div class="pv-row"><span class="pv-lbl">Оч. хар-к</span><span class="pv-val num" id="pv-stp"></span></div>
+        <div class="pv-row"><span class="pv-lbl">SP / DC</span>   <span class="pv-val num" id="pv-spdc"></span></div>
+        <div class="fame-chips" id="pv-fame"></div>
+      </div>
+
+      <!-- Характеристики -->
+      <div class="pv-card">
+        <div class="pv-card-title">⚔ Характеристики</div>
+        <div class="stat-chips" id="pv-stats"></div>
+      </div>
+
+      <!-- Ресурси -->
+      <div class="pv-card">
+        <div class="pv-card-title">❤️ Ресурси (макс)</div>
+        <div id="pv-resources"></div>
+      </div>
+
+      <!-- Броня -->
+      <div class="pv-card">
+        <div class="pv-card-title">🛡 Броня та зброя</div>
+        <div id="pv-armor"></div>
+      </div>
+
+      <!-- Інвентар -->
+      <div class="pv-card">
+        <div class="pv-card-title">🎒 Інвентар</div>
+        <div id="pv-inventory"></div>
+      </div>
+
+      <!-- Вміння — на всю ширину -->
+      <div class="pv-card span2">
+        <div class="pv-card-title">🗡 Активні вміння</div>
+        <div class="skill-badges" id="pv-skills"></div>
+      </div>
+
+    </div>
+
+    <div class="btn-row-imp">
+      <button class="can-btn" onclick="resetImport()">✕ Скасувати</button>
+      <button class="imp-btn" id="confirm-btn" onclick="confirmImport()">⚔ Завантажити персонажа</button>
+    </div>
+    <div class="note">Поточний лист персонажа буде повністю замінено</div>
+
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="success-msg" id="success-msg">
+    <span class="big">✦</span>
+    <h2>Персонажа завантажено!</h2>
+    <a href="index.html" style="font-family:'Cinzel',serif;color:var(--gold2);text-decoration:none;
+      font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;">Відкрити лист персонажа →</a>
+  </div>
+
+</div>
+
+<script src="data/skills.js"></script>
+<script src="js/excel-import.js"></script>
+<script>
+'use strict';
+
+let parsedData = null;
+
+/* ── FILE HANDLING ── */
+const dropZone  = document.getElementById('drop-zone');
+const fileInput = document.getElementById('file-input');
+
+dropZone.addEventListener('dragover',  e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  const f = e.dataTransfer?.files?.[0];
+  if (f) handleFile(f);
+});
+fileInput.addEventListener('change', e => {
+  const f = e.target.files?.[0];
+  if (f) handleFile(f);
+});
+
+function handleFile(file) {
+  showErr('');
+  if (!file.name.match(/\.xlsx?$/i)) { showErr('Потрібен файл .xlsx'); return; }
+
+  setProgress(10, 'Читаємо файл…');
+
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      setProgress(40, 'Розбираємо дані…');
+      const wb = XLSX.read(ev.target.result, { type:'array', cellDates:false });
+      setProgress(70, 'Будуємо превʼю…');
+      parsedData = parseExcelToCharSheet(wb);
+      setProgress(100, 'Готово!');
+      setTimeout(() => {
+        document.getElementById('progress-wrap').classList.remove('show');
+        renderPreview(parsedData);
+        dropZone.classList.add('loaded');
+        document.getElementById('drop-icon').textContent  = '✅';
+        document.getElementById('drop-title').textContent = file.name;
+        document.getElementById('drop-sub').textContent   = 'Файл прочитано успішно';
+        document.getElementById('preview').classList.add('show');
+      }, 300);
+    } catch(err) {
+      document.getElementById('progress-wrap').classList.remove('show');
+      showErr('Помилка: ' + err.message);
+      console.error(err);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function setProgress(pct, label) {
+  const wrap = document.getElementById('progress-wrap');
+  wrap.classList.add('show');
+  document.getElementById('progress-label').textContent = label;
+  document.getElementById('progress-fill').style.width  = pct + '%';
+}
+
+/* ── PREVIEW ── */
+function pv(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val || '—';
+}
+function pvHTML(id, html) {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = html;
+}
+
+function renderPreview(d) {
+  // Особистість
+  pv('pv-name',  d.name_known);
+  pv('pv-fname', d.name_full);
+  pv('pv-race',  d.race);
+  pv('pv-age',   d.age);
+
+  // Прогрес
+  pv('pv-level', d.level ? `${d.level} рів` : '—');
+  pv('pv-xp',    d.xp_current ? `${d.xp_current} XP` : '—');
+  pv('pv-sp',    d.skill_pts ?? '—');
+  pv('pv-stp',   d.stat_pts  ?? '—');
+  pv('pv-spdc',  `SP:${d.sp||0}  DC:${d.dc||0}  IN:${d.initiative||0}`);
+
+  // Fame
+  const fameData = [
+    {label:'FAME',   val:d.fame||0,   bg:'#274E13', fg:'#fff'},
+    {label:'KARMA',  val:d.karma||0,  bg:'#1a1a1a', fg:'#BF9000'},
+    {label:'INFAME', val:d.infame||0, bg:'#5B0F00', fg:'#fff'},
+    {label:'LUCK',   val:d.luck||1,   bg:'#20124D', fg:'#fff'},
+    {label:'CRITS',  val:d.crits||0,  bg:'#4C1130', fg:'#fff'},
+  ];
+  pvHTML('pv-fame', fameData.map(f =>
+    `<span class="fc" style="background:${f.bg};color:${f.fg};">${f.label}: ${f.val}</span>`
+  ).join(''));
+
+  // Характеристики
+  const statMeta = [['stat-str','СИЛ'],['stat-con','ТІЛ'],['stat-end','ВИТ'],['stat-int','ІНТ'],['stat-wis','МУД'],['stat-will','ВОЛ']];
+  pvHTML('pv-stats', statMeta.map(([k,l]) =>
+    `<div class="sc"><span class="sc-n">${l}</span><span class="sc-v">${d[k]||0}</span></div>`
+  ).join(''));
+
+  // Ресурси
+  const resMeta = [['❤️','HP','res-max-hp'],['💙','MP','res-max-mp'],['🛡','PR','res-max-pr'],['✨','MR','res-max-mr'],['🧠','MT','res-max-mt'],['🟢','ED','res-max-ed']];
+  pvHTML('pv-resources', resMeta.map(([ico,l,k]) =>
+    `<div class="pv-row"><span class="pv-lbl">${ico} ${l}</span><span class="pv-val num">${d[k]||0}</span></div>`
+  ).join(''));
+
+  // Броня + зброя
+  const armorRows = [];
+  if (d._armor) {
+    Object.entries(d._armor).forEach(([slot, item]) => {
+      if (item.name) armorRows.push(`<tr><td>${slot.replace(/_/g,' ')}</td><td>${item.name} (${item.phys}фіз / ${item.w}кг)</td></tr>`);
+    });
+  }
+  if (d['wr-name']) armorRows.push(`<tr><td>П.Рука</td><td>${d['wr-name']} (атк ${d['wr-phys']} / ${d['wr-weight']}кг)</td></tr>`);
+  if (d['wl-name']) armorRows.push(`<tr><td>Л.Рука</td><td>${d['wl-name']} (атк ${d['wl-phys']} / ${d['wl-weight']}кг)</td></tr>`);
+  pvHTML('pv-armor', armorRows.length
+    ? `<table class="armor-mini">${armorRows.join('')}</table>`
+    : '<span style="color:var(--muted);font-style:italic;font-size:.82rem;">порожньо</span>');
+
+  // Інвентар
+  const inv = d._inventory || [];
+  pvHTML('pv-inventory', inv.length
+    ? `<div class="inv-mini">${inv.map(i =>
+        `<div class="ir"><span class="in">${i.name}</span><span class="iw">${i.qty}шт × ${i.weight}кг</span></div>`
+      ).join('')}</div>`
+    : '<span style="color:var(--muted);font-style:italic;font-size:.82rem;">порожньо</span>');
+
+  // Вміння
+  const sl = d._skillLevels || {};
+  const badges = Object.entries(sl).map(([key, lvl]) => {
+    const name = key.split('::')[1] || key;
+    return `<span class="sb">${name} <span class="lv">Lv${lvl}</span></span>`;
+  }).join('');
+  pvHTML('pv-skills', badges || '<span style="color:var(--muted);font-style:italic;font-size:.82rem;">жодного вміння</span>');
+}
+
+/* ── CONFIRM ── */
+function confirmImport() {
+  if (!parsedData) return;
+  try {
+    applyImportToStorage(parsedData);
+    document.getElementById('preview').style.display     = 'none';
+    document.getElementById('drop-zone').style.display   = 'none';
+    document.getElementById('success-msg').classList.add('show');
+    setTimeout(() => { window.location.href = 'index.html'; }, 2200);
+  } catch(err) {
+    showErr('Помилка збереження: ' + err.message);
+  }
+}
+
+/* ── RESET ── */
+function resetImport() {
+  parsedData = null;
+  document.getElementById('preview').classList.remove('show');
+  dropZone.classList.remove('loaded');
+  document.getElementById('drop-icon').textContent  = '📜';
+  document.getElementById('drop-title').textContent = 'Перетягни файл або клікни тут';
+  document.getElementById('drop-sub').textContent   = 'Підтримується формат .xlsx';
+  fileInput.value = '';
+  showErr('');
+}
+
+function showErr(msg) {
+  const el = document.getElementById('err-box');
+  el.textContent = msg;
+  el.classList.toggle('show', !!msg);
+}
+</script>
+</body>
+</html>

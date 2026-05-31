@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Персонажі — Лист Персонажа</title>
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Vollkorn:ital,wght@0,400;0,600;0,700;1,400&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    :root {
+      --stone:#1c1a17;--stone-2:#252320;--stone-3:#2e2b27;--stone-4:#3a3630;
+      --amber:#c8922a;--amber-bright:#e8b84b;--amber-dim:#8a6118;
+      --rust-bright:#c0482a;--ivory:#f0e6c8;--ivory-2:#ddd0a8;--muted:#9a8a6a;
+      --green:#4a8a2a;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body {
+      font-family: 'Vollkorn', Georgia, serif;
+      background: var(--stone);
+      background-image: radial-gradient(ellipse 80% 60% at 15% 20%,#2a2218 0%,transparent 60%),
+                        radial-gradient(ellipse 60% 80% at 85% 80%,#1a1208 0%,transparent 50%);
+      min-height: 100vh; color: var(--ivory); padding: 28px 20px;
+    }
+    .wrapper { max-width: 680px; margin: 0 auto; }
+
+    /* Header row */
+    .top-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .page-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.3rem; color: var(--amber-bright);
+      letter-spacing: 0.14em; text-shadow: 0 0 20px rgba(200,146,42,0.3);
+    }
+    .username-pill {
+      font-family: 'IM Fell English', serif;
+      font-size: 0.82rem; font-style: italic;
+      color: var(--muted); display: flex; align-items: center; gap: 10px;
+    }
+    .logout-btn {
+      font-family: 'IM Fell English', serif; font-size: 0.78rem; font-style: italic;
+      background: transparent; border: 1px solid var(--stone-4);
+      color: var(--muted); border-radius: 3px; padding: 4px 10px;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .logout-btn:hover { border-color: var(--rust-bright); color: var(--rust-bright); }
+
+    /* Cards grid */
+    .cards { display: flex; flex-direction: column; gap: 10px; }
+
+    .char-card {
+      background: var(--stone-3); border: 1px solid var(--stone-4);
+      border-radius: 8px; padding: 16px 20px;
+      display: flex; align-items: center; gap: 16px;
+      cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s;
+      position: relative;
+    }
+    .char-card:hover { border-color: var(--amber-dim); box-shadow: 0 4px 16px rgba(0,0,0,0.4); }
+    .char-card.active-card { border-color: var(--amber); }
+    .char-card.active-card::before {
+      content: 'активний';
+      position: absolute; top: 8px; right: 12px;
+      font-family: 'IM Fell English', serif; font-size: 0.65rem; font-style: italic;
+      letter-spacing: 0.1em; color: var(--amber); opacity: 0.7;
+    }
+
+    .char-icon { font-size: 2rem; flex-shrink: 0; }
+
+    .char-info { flex: 1; min-width: 0; }
+    .char-slot-name {
+      font-family: 'Vollkorn', serif; font-size: 1rem; font-weight: 700;
+      color: var(--ivory); margin-bottom: 3px; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .char-slot-name input {
+      font-family: 'Vollkorn', serif; font-size: 1rem; font-weight: 700;
+      background: transparent; border: none; border-bottom: 1px solid var(--amber-dim);
+      color: var(--ivory); outline: none; width: 100%; padding: 1px 0;
+    }
+    .char-meta {
+      font-family: 'IM Fell English', serif; font-size: 0.78rem;
+      font-style: italic; color: var(--muted);
+    }
+
+    .char-actions { display: flex; gap: 7px; flex-shrink: 0; }
+
+    .btn-open {
+      font-family: 'IM Fell English', serif; font-size: 0.82rem; font-style: italic;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      background: linear-gradient(to bottom, var(--amber), var(--amber-dim));
+      color: var(--stone); border: none; border-radius: 3px;
+      padding: 7px 16px; cursor: pointer; transition: all 0.15s;
+    }
+    .btn-open:hover { filter: brightness(1.1); }
+
+    .btn-delete {
+      font-size: 0.85rem; background: transparent;
+      border: 1px solid rgba(192,72,42,0.3); color: var(--rust-bright);
+      border-radius: 3px; padding: 6px 10px; cursor: pointer;
+      transition: background 0.15s; opacity: 0.6;
+    }
+    .btn-delete:hover { background: rgba(192,72,42,0.15); opacity: 1; }
+
+    /* New character button */
+    .new-char-btn {
+      width: 100%; margin-top: 4px;
+      font-family: 'IM Fell English', serif; font-size: 0.9rem; font-style: italic;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      background: transparent; border: 1px dashed var(--stone-4);
+      color: var(--muted); border-radius: 8px; padding: 16px;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .new-char-btn:hover { background: rgba(200,146,42,0.06); color: var(--amber); border-color: var(--amber-dim); }
+    .new-char-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    /* Loading */
+    .loading {
+      text-align: center; padding: 40px;
+      font-family: 'IM Fell English', serif; font-style: italic; color: var(--muted);
+    }
+
+    /* Error */
+    .error-msg {
+      background: rgba(192,72,42,0.12); border: 1px solid var(--rust-bright);
+      border-radius: 4px; padding: 10px 14px;
+      color: #e87a5a; font-style: italic; margin-bottom: 14px; display: none;
+    }
+    .error-msg.visible { display: block; }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <div class="top-row">
+    <div class="page-title">Персонажі</div>
+    <div class="username-pill">
+      <span id="username-display"></span>
+      <button class="logout-btn" onclick="doLogout()">Вийти</button>
+    </div>
+  </div>
+
+  <div class="error-msg" id="err-msg"></div>
+  <div class="loading" id="loading">Завантаження…</div>
+  <div class="cards" id="cards-list" style="display:none;"></div>
+  <button class="new-char-btn" id="new-btn" style="display:none;" onclick="createNew()">
+    + Новий персонаж
+  </button>
+
+</div>
+
+<script type="module">
+import { Auth, CharactersAPI } from './js/api.js';
+
+if (!Auth.isLoggedIn()) window.location.href = 'login.html';
+
+document.getElementById('username-display').textContent = Auth.getUsername() || '';
+
+window.doLogout = () => Auth.logout();
+
+function showErr(msg) {
+  const el = document.getElementById('err-msg');
+  el.textContent = msg; el.classList.toggle('visible', !!msg);
+}
+
+function formatDate(iso) {
+  return new Date(iso).toLocaleDateString('uk-UA', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+function charMeta(c) {
+  const name  = c.sheetData?.name_known || '—';
+  const race  = c.sheetData?.race  || '';
+  const level = c.sheetData?.level || '';
+  const parts = [name !== '—' ? name : null, race, level ? `Рів. ${level}` : null].filter(Boolean);
+  return parts.length ? parts.join(' · ') : `Оновлено ${formatDate(c.updatedAt)}`;
+}
+
+async function load() {
+  showErr('');
+  try {
+    const chars = await CharactersAPI.list();
+    document.getElementById('loading').style.display = 'none';
+
+    const list = document.getElementById('cards-list');
+    const newBtn = document.getElementById('new-btn');
+    list.innerHTML = '';
+    list.style.display = 'flex';
+    newBtn.style.display = '';
+    newBtn.disabled = chars.length >= 10;
+    newBtn.title = chars.length >= 10 ? 'Максимум 10 персонажів' : '';
+
+    // Якщо вже є активний — зберігаємо його ID локально (без запиту на сервер)
+    const activeChar = chars.find(c => c.isActive);
+    if (activeChar && !CharactersAPI.getActiveId()) {
+      localStorage.setItem('cs_active_char', activeChar._id);
+    }
+
+    chars.forEach(c => {
+      const isActive = c.isActive;
+      const card = document.createElement('div');
+      card.className = 'char-card' + (isActive ? ' active-card' : '');
+      card.dataset.id = c._id;
+
+      card.innerHTML = `
+        <div class="char-icon">${isActive ? '⚔' : '🗡'}</div>
+        <div class="char-info">
+          <div class="char-slot-name" id="name-display-${c._id}">${escHtml(c.slotName)}</div>
+          <div class="char-meta">${escHtml(charMeta(c))}</div>
+        </div>
+        <div class="char-actions">
+          <button class="btn-open" onclick="openChar('${c._id}')">Відкрити</button>
+          <button class="btn-delete" onclick="deleteChar(event,'${c._id}')" title="Видалити">✕</button>
+        </div>`;
+
+      // Подвійний клік на назву — редагувати
+      const nameEl = card.querySelector('.char-slot-name');
+      nameEl.addEventListener('dblclick', (e) => {
+        e.stopPropagation();
+        const input = document.createElement('input');
+        input.value = c.slotName;
+        nameEl.innerHTML = '';
+        nameEl.appendChild(input);
+        input.focus(); input.select();
+        const save = async () => {
+          const val = input.value.trim() || c.slotName;
+          c.slotName = val;
+          nameEl.textContent = val;
+          await CharactersAPI.save(c._id, undefined, val).catch(() => {});
+        };
+        input.addEventListener('blur', save);
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); });
+      });
+
+      list.appendChild(card);
+    });
+  } catch(e) {
+    showErr(e.message || 'Помилка завантаження');
+    document.getElementById('loading').style.display = 'none';
+  }
+}
+
+window.openChar = async function(id) {
+  try {
+    // Якщо це вже активний — просто зберігаємо ID і йдемо
+    localStorage.setItem('cs_active_char', id);
+    const card = document.querySelector(`.char-card[data-id="${id}"]`);
+    if (!card?.classList.contains('active-card')) {
+      await CharactersAPI.activate(id);
+    }
+    window.location.href = 'index.html';
+  } catch(e) { showErr(e.message); }
+};
+
+window.createNew = async function() {
+  const btn = document.getElementById('new-btn');
+  btn.disabled = true;
+  try {
+    const c = await CharactersAPI.create();
+    await CharactersAPI.activate(c._id);
+    window.location.href = 'index.html';
+  } catch(e) {
+    showErr(e.message);
+    btn.disabled = false;
+  }
+};
+
+window.deleteChar = async function(e, id) {
+  e.stopPropagation();
+  if (!confirm('Видалити цього персонажа? Це незворотньо.')) return;
+  try {
+    await CharactersAPI.delete(id);
+    load();
+  } catch(e) { showErr(e.message); }
+};
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+load();
+</script>
+</body>
+</html>
